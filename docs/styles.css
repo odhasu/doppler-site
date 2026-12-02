@@ -542,8 +542,6 @@
   .hero-field::before,
   .hero-enter,
   .token-track,
-  .whitepaper-illustration-float,
-  .whitepaper-illustration-shadow,
   svg * {
     animation: none !important;
   }
