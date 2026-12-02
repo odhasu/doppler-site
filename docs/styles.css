@@ -123,8 +123,17 @@
   justify-content: center;
   font-size: 0.9rem;
 }
+.hero-actions .local-button {
+  min-width: 126px;
+}
+.hero-actions .btn-primary {
+  min-width: 138px;
+}
+.hero-actions a[href="#why-doppler"] {
+  min-width: 145px;
+}
 .hero-secondary {
-  background: #ffffff45;
+  background: #ffffff4d;
 }
 .hero-secondary:hover {
   background: #ffffff59;
@@ -132,47 +141,48 @@
 
 .hero-stage {
   isolation: isolate;
-  background: #03100d;
+  background: #040a06;
+}
+
+.hero-stage .text-title {
+  font-size: clamp(2rem, 7vw, 5.5rem);
 }
 
 .hero-field {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: #071511;
+  background: #040a06;
 }
 
-.hero-field::before,
-.hero-field::after {
+.hero-field::before {
   content: "";
   position: absolute;
-  inset: -32%;
+  inset: -14%;
   background:
-    radial-gradient(ellipse at 34% 50%, #000 0 17%, transparent 36%),
     radial-gradient(
-      ellipse at 73% 41%,
-      #75d7b6 2%,
-      #369b78 30%,
-      transparent 66%
+      ellipse at 18% 0%,
+      #0d2117 0%,
+      transparent 46%
     ),
-    radial-gradient(ellipse at 45% 72%, #358764 7%, transparent 51%);
-  filter: blur(clamp(20px, 4vw, 55px));
-  animation: hero-drift 23s ease-in-out infinite alternate;
-}
-
-.hero-field::after {
-  opacity: 0.48;
-  background: radial-gradient(ellipse at 69% 67%, #449e88 4%, transparent 53%);
-  animation-duration: 29s;
-  animation-direction: alternate-reverse;
+    linear-gradient(
+      132deg,
+      #040906 32%,
+      #010402 48%,
+      #0b2419 55%,
+      #235744 63%,
+      #295e4c 75%,
+      #1e4739 100%
+    );
+  filter: blur(clamp(18px, 2.8vw, 48px));
+  animation: hero-drift 22s ease-in-out infinite alternate;
 }
 
 @keyframes hero-drift {
   from {
-    transform: translate(-2%, -4%) rotate(-12deg) scale(1.02);
+    transform: translate(-2%, 0) rotate(-4deg);
   }
   to {
-    transform: translate(3%, 2%) rotate(9deg) scale(1.13);
+    transform: translate(2%, -2%) rotate(5deg);
   }
 }
 
@@ -515,6 +525,9 @@
   .hero-actions {
     gap: 8px;
   }
+  .hero-actions .local-button {
+    min-width: auto;
+  }
   .gallery-card {
     padding: 24px;
   }
@@ -531,7 +544,6 @@
     transition: none;
   }
   .hero-field::before,
-  .hero-field::after,
   .hero-enter,
   .token-track,
   .whitepaper-illustration-float,
