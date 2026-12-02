@@ -75,15 +75,11 @@
 }
 
 .wordmark {
-  color: #fff;
-  font:
-    700 22px/1 Georgia,
-    serif;
-  letter-spacing: -0.06em;
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .footer-mark {
-  display: inline-block;
   margin-bottom: 16px;
 }
 .nav-links {
@@ -129,7 +125,7 @@
 .hero-actions .btn-primary {
   min-width: 138px;
 }
-.hero-actions a[href="#why-doppler"] {
+.hero-actions a[href="#why-slash"] {
   min-width: 145px;
 }
 .hero-secondary {

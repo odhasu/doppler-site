@@ -1,4 +1,4 @@
-# Doppler
+# Slash
 
 The static landing page lives in `docs/`. Edit `index.html` for content, `styles.css` for page styling, and `scroll.js` for the feature carousel and chart.
 
