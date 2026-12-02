@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An independent look at how Doppler launches onchain markets, from price discovery to deeper liquidity.">
+    <meta name="theme-color" content="#050913">
+    <title>Doppler — Onchain markets</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="scroll.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="wrap navigation" aria-label="Main navigation">
+        <a class="wordmark" href="#top">
+          <span class="wordmark-icon" aria-hidden="true"></span>
+          Doppler
+        </a>
+        <div class="nav-links">
+          <a href="#how-it-works">How it works</a>
+          <a href="#why-doppler">Why Doppler</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="signal" aria-hidden="true">
+          <div class="signal-center"></div>
+          <span class="orbit orbit-one"></span>
+          <span class="orbit orbit-two"></span>
+          <span class="orbit orbit-three"></span>
+          <span class="orbit orbit-four"></span>
+          <span class="orbit orbit-five"></span>
+          <span class="signal-line"></span>
+        </div>
+        <div class="wrap hero-inner">
+          <h1 id="hero-title">A better start<br>for new markets.</h1>
+          <p>Launch a token, let its price form onchain, and build toward deeper liquidity.</p>
+          <a class="primary-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="wrap process" id="how-it-works" aria-labelledby="process-title">
+        <h2 id="process-title">How it works</h2>
+        <ol class="process-steps">
+          <li>
+            <span class="step-number" aria-hidden="true">01</span>
+            <h3>Create the market</h3>
+            <p>Set the token supply, starting liquidity, and launch rules before the market opens.</p>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">02</span>
+            <h3>Discover a price</h3>
+            <p>Let demand from participants establish a price through an onchain auction or bonding curve.</p>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">03</span>
+            <h3>Move liquidity</h3>
+            <p>Once the market meets its targets, move liquidity into a pool for ongoing trading.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="features" id="why-doppler" aria-labelledby="features-title">
+        <div class="feature-panel">
+          <div class="wrap feature-header">
+            <div>
+              <h2 id="features-title">Why Doppler</h2>
+              <p>Tools for the first auction and the market that follows.</p>
+            </div>
+            <div class="feature-controls" hidden>
+              <button type="button" class="feature-control previous" aria-label="Previous feature" aria-controls="feature-cards">
+                <span aria-hidden="true"></span>
+              </button>
+              <button type="button" class="feature-control next" aria-label="Next feature" aria-controls="feature-cards">
+                <span aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="feature-viewport" id="feature-cards" role="region" aria-label="Feature cards" tabindex="0">
+            <ul class="feature-track">
+              <li class="feature-card">
+                <div class="feature-art art-auction" aria-hidden="true">
+                  <div class="auction-blocks"><i></i><i></i><i></i><i></i></div>
+                  <div class="auction-window"></div>
+                </div>
+                <div class="feature-copy">
+                  <h3>MEV resistant launches</h3>
+                  <p>Auction rules can reduce the advantage of bots that try to trade ahead of everyone else.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-depth" aria-hidden="true">
+                  <div class="depth-bars">
+                    <i style="--level: 14%"></i><i style="--level: 19%"></i><i style="--level: 26%"></i>
+                    <i style="--level: 40%"></i><i style="--level: 57%"></i><i style="--level: 73%"></i>
+                    <i style="--level: 82%"></i><i style="--level: 88%"></i><i style="--level: 91%"></i>
+                  </div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Capital efficient curves</h3>
+                  <p>Shape the curve so liquidity can build as demand grows.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-migration" aria-hidden="true">
+                  <div class="migration-route"><i></i><i></i><i></i></div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Uniswap migration</h3>
+                  <p>Move liquidity into a Uniswap pool when the launch reaches its target.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-governance" aria-hidden="true">
+                  <div class="vote-bars">
+                    <i style="--vote: 78%"></i><i style="--vote: 43%"></i><i style="--vote: 57%"></i>
+                  </div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Governance and treasuries</h3>
+                  <p>Give token holders a way to vote on proposals and guide how shared funds are used.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-modules" aria-hidden="true">
+                  <div class="module-stack"><i></i><i></i><i></i></div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Composable markets</h3>
+                  <p>Combine the market with vesting, airdrops, incentives, or community tools.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-schedule" aria-hidden="true">
+                  <div class="schedule-line"><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Scheduled launches</h3>
+                  <p>Set a launch window so participants know when the market will open.</p>
+                </div>
+              </li>
+              <li class="feature-card">
+                <div class="feature-art art-settings" aria-hidden="true">
+                  <div class="settings-lines">
+                    <i style="--setting: 28%"></i><i style="--setting: 74%"></i><i style="--setting: 53%"></i>
+                  </div>
+                </div>
+                <div class="feature-copy">
+                  <h3>Custom token economics</h3>
+                  <p>Tune supply, fee structures, and liquidity parameters for the market you’re launching.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="wrap" aria-hidden="true">
+            <div class="feature-progress"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="liquidity" aria-labelledby="liquidity-title">
+        <div class="wrap liquidity-inner">
+          <h2 id="liquidity-title">Beyond the first trade</h2>
+          <p>Price discovery gives a new market its starting point. As trading grows, liquidity can move into a pool where people can keep buying and selling.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap site-footer">
+      <p>Doppler <span>Independent site concept</span></p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
+</html>
