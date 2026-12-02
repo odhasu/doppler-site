@@ -1,97 +1,196 @@
-const section = document.querySelector('.features');
-const panel = section.querySelector('.feature-panel');
-const viewport = section.querySelector('.feature-viewport');
-const cards = [...section.querySelectorAll('.feature-card')];
-const controls = section.querySelector('.feature-controls');
-const previous = controls.querySelector('.previous');
-const next = controls.querySelector('.next');
-const header = document.querySelector('.site-header');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-let distance = 0;
-let start = 0;
-let stops = [];
-let pinned = false;
-let scrollFrame = 0;
-let measureFrame = 0;
+const header = document.querySelector(".site-header");
+function updateHeader() {
+  header.classList.toggle("is-scrolled", window.scrollY > 24);
+}
+window.addEventListener("scroll", updateHeader, { passive: true });
+updateHeader();
 
-function updateControls() {
-  const offset = viewport.scrollLeft;
-  section.style.setProperty('--feature-progress', distance ? offset / distance : 0);
-  previous.setAttribute('aria-disabled', String(offset <= 1));
-  next.setAttribute('aria-disabled', String(offset >= distance - 1));
+const viewport = document.querySelector(".feature-viewport");
+const slides = Array.from(viewport.querySelectorAll(".feature-slide"));
+const previous = document.querySelector('[data-carousel-step="-1"]');
+const next = document.querySelector('[data-carousel-step="1"]');
+
+function scrollLimit() {
+  return viewport.scrollWidth - viewport.clientWidth;
 }
 
-function render() {
-  scrollFrame = 0;
-  if (pinned) {
-    viewport.scrollLeft = Math.min(distance, Math.max(0, window.scrollY - start));
-  }
-  updateControls();
+function slideStops() {
+  const end = scrollLimit();
+  return [
+    ...new Set([
+      ...slides.map((slide) =>
+        Math.min(end, slide.offsetLeft - slides[0].offsetLeft),
+      ),
+      end,
+    ]),
+  ];
 }
 
-function measure() {
-  measureFrame = 0;
-  const top = header.offsetHeight;
-  const wasPinned = pinned;
-  distance = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-  const cardStops = cards.map(card => Math.min(distance, card.offsetLeft - cards[0].offsetLeft));
-  stops = [...new Set([...cardStops, distance])];
-  pinned = distance > 1 && !reducedMotion.matches && top + panel.offsetHeight + 8 <= window.innerHeight;
-  section.classList.toggle('is-pinned', pinned);
-  controls.hidden = distance <= 1;
-
-  if (pinned) {
-    // Give the last card a short pause before the sticky panel releases.
-    const hold = 72;
-    section.style.setProperty('--feature-pin-top', `${top}px`);
-    section.style.setProperty('--feature-section-height', `${panel.offsetHeight + distance + hold + section.clientTop}px`);
-    start = section.getBoundingClientRect().top + window.scrollY + section.clientTop - top;
-  } else if (wasPinned) {
-    section.style.removeProperty('--feature-section-height');
-    section.style.removeProperty('--feature-pin-top');
-  }
-  render();
+function updateButtons() {
+  previous.setAttribute("aria-disabled", String(viewport.scrollLeft <= 1));
+  next.setAttribute(
+    "aria-disabled",
+    String(viewport.scrollLeft >= scrollLimit() - 1),
+  );
 }
 
-function scheduleMeasure() {
-  if (!measureFrame) measureFrame = requestAnimationFrame(measure);
+function scrollToSlide(left) {
+  viewport.scrollTo({
+    left,
+    behavior: reducedMotion.matches ? "instant" : "smooth",
+  });
 }
 
 function step(direction) {
-  const offset = viewport.scrollLeft;
-  const position = direction > 0
-    ? stops.find(stop => stop > offset + 1)
-    : stops.findLast(stop => stop < offset - 1);
-  if (position === undefined) return;
+  const current = viewport.scrollLeft;
+  const stops = slideStops();
+  const target =
+    direction > 0
+      ? stops.find((stop) => stop > current + 1)
+      : stops.findLast((stop) => stop < current - 1);
+  if (target !== undefined) scrollToSlide(target);
+}
 
-  if (pinned) {
-    window.scrollTo({ top: start + position, behavior: 'smooth' });
-  } else {
-    viewport.scrollTo({ left: position, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+previous.parentElement.hidden = false;
+previous.addEventListener("click", () => step(-1));
+next.addEventListener("click", () => step(1));
+viewport.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  step(event.key === "ArrowRight" ? 1 : -1);
+});
+viewport.addEventListener("scroll", updateButtons, { passive: true });
+new ResizeObserver(updateButtons).observe(viewport);
+updateButtons();
+
+// Touch and trackpad gestures use the native scroller. Add mouse dragging.
+let drag;
+viewport.addEventListener("pointerdown", (event) => {
+  if (
+    event.pointerType !== "mouse" ||
+    event.button !== 0 ||
+    event.target.closest("a, button, [data-liquidity-curve]")
+  )
+    return;
+  drag = {
+    id: event.pointerId,
+    startX: event.clientX,
+    startScroll: viewport.scrollLeft,
+  };
+});
+
+viewport.addEventListener("pointermove", (event) => {
+  if (drag?.id !== event.pointerId) return;
+  if (!(event.buttons & 1)) {
+    endDrag(event);
+    return;
+  }
+  const difference = drag.startX - event.clientX;
+  if (!viewport.hasPointerCapture(drag.id)) {
+    if (Math.abs(difference) < 6) return;
+    viewport.setPointerCapture(drag.id);
+    viewport.classList.add("is-dragging");
+  }
+  event.preventDefault();
+  viewport.scrollLeft = drag.startScroll + difference;
+});
+
+function endDrag(event) {
+  if (drag?.id !== event.pointerId) return;
+  drag = undefined;
+  if (!viewport.classList.contains("is-dragging")) return;
+  const offset = viewport.scrollLeft;
+  const target = slideStops().reduce((nearest, stop) =>
+    Math.abs(stop - offset) < Math.abs(nearest - offset) ? stop : nearest,
+  );
+  viewport.classList.remove("is-dragging");
+  scrollToSlide(target);
+}
+
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  viewport.addEventListener(event, endDrag);
+}
+
+const chart = document.querySelector("[data-liquidity-curve]");
+const curve = chart.querySelector("[data-curve-line]");
+const marker = chart.querySelector("[data-curve-marker]");
+const guide = marker.querySelector("line");
+const circles = marker.querySelectorAll("circle");
+const label = marker.querySelector("[data-curve-label]");
+const value = label.querySelector("text");
+const priceReadout = document.querySelector("[data-curve-price]");
+const changeReadout = document.querySelector("[data-curve-change]");
+const curveLength = curve.getTotalLength();
+const firstPoint = curve.getPointAtLength(0);
+const lastPoint = curve.getPointAtLength(curveLength);
+
+function placeMarker(fraction) {
+  const point = curve.getPointAtLength(fraction * curveLength);
+  const progress = (point.x - firstPoint.x) / (lastPoint.x - firstPoint.x);
+  const price = (0.02 + 0.87 * progress).toFixed(2);
+  guide.setAttribute("x1", point.x);
+  guide.setAttribute("x2", point.x);
+  for (const circle of circles) {
+    circle.setAttribute("cx", point.x);
+    circle.setAttribute("cy", point.y);
+  }
+  const labelY = point.y < 32 ? point.y + 13 : point.y - 30;
+  label.setAttribute("transform", `translate(${point.x}, ${labelY})`);
+  value.textContent = `$${price}`;
+  priceReadout.textContent = value.textContent;
+  changeReadout.textContent = `(+${(0.47 + 25.14 * progress).toFixed(2)}%)`;
+  marker.setAttribute("visibility", "visible");
+}
+
+let chartFrame;
+let chartVisible = false;
+let chartHovered = false;
+
+function animateChart(time) {
+  if (!chartVisible || chartHovered || reducedMotion.matches) return;
+  const progress = (1 - Math.cos(time / 1800)) / 2;
+  placeMarker(0.08 + 0.84 * progress);
+  chartFrame = requestAnimationFrame(animateChart);
+}
+
+function resumeChart() {
+  cancelAnimationFrame(chartFrame);
+  if (chartVisible && !chartHovered && !reducedMotion.matches) {
+    chartFrame = requestAnimationFrame(animateChart);
   }
 }
 
-previous.addEventListener('click', () => step(-1));
-next.addEventListener('click', () => step(1));
-viewport.addEventListener('keydown', event => {
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-  event.preventDefault();
-  step(event.key === 'ArrowRight' ? 1 : -1);
+chart.addEventListener("pointermove", (event) => {
+  const matrix = chart.getScreenCTM();
+  if (!matrix) return;
+  chartHovered = true;
+  cancelAnimationFrame(chartFrame);
+  const x = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+    matrix.inverse(),
+  ).x;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 12; i++) {
+    const midpoint = (low + high) / 2;
+    if (curve.getPointAtLength(midpoint * curveLength).x < x) low = midpoint;
+    else high = midpoint;
+  }
+  placeMarker((low + high) / 2);
 });
-viewport.addEventListener('scroll', updateControls, { passive: true });
 
-// Native vertical scroll controls the sticky row. The page releases it at the
-// end of the section, and scrolling upward reverses the same sequence.
-window.addEventListener('scroll', () => {
-  if (pinned && !scrollFrame) scrollFrame = requestAnimationFrame(render);
-}, { passive: true });
-window.addEventListener('resize', scheduleMeasure, { passive: true });
-window.addEventListener('pageshow', scheduleMeasure);
-reducedMotion.addEventListener('change', scheduleMeasure);
+chart.addEventListener("pointerleave", () => {
+  chartHovered = false;
+  resumeChart();
+});
 
-const resizeObserver = new ResizeObserver(scheduleMeasure);
-resizeObserver.observe(header);
-resizeObserver.observe(panel);
-resizeObserver.observe(viewport);
-measure();
+new IntersectionObserver(
+  ([entry]) => {
+    chartVisible = entry.isIntersecting;
+    resumeChart();
+  },
+  { threshold: 0.3 },
+).observe(chart);
+reducedMotion.addEventListener("change", resumeChart);
+placeMarker(0.5);
